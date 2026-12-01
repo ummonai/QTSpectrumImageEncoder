@@ -12,6 +12,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/main.cpp
     src/MainWindow.cpp
     src/MainWindow.h
+    src/DrawingCanvas.cpp
+    src/DrawingCanvas.h
 )
 
 target_link_libraries(QTSpectrumImageEncoder PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
@@ -20,5 +22,19 @@ set_target_properties(QTSpectrumImageEncoder PROPERTIES
     WIN32_EXECUTABLE ON
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:QTSpectrumImageEncoder>"
 )
+
+function(deploy_qt_plugin target plugin type)
+    if(TARGET ${plugin})
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target}>/${type}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${plugin}>" "$<TARGET_FILE_DIR:${target}>/${type}/"
+            VERBATIM
+        )
+    endif()
+endfunction()
+
+deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QWindowsIntegrationPlugin platforms)
+deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QModernWindowsStylePlugin styles)
+deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QJpegPlugin imageformats)
 
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT QTSpectrumImageEncoder)
