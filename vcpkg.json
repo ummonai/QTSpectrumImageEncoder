@@ -1,0 +1,22 @@
+{
+  "name": "qt-spectrum-image-encoder",
+  "version": "0.1.0",
+  "dependencies": [
+    {
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "gui",
+        "widgets",
+        "png",
+        "jpeg",
+        "concurrent",
+        "thread",
+        "pcre2",
+        "doubleconversion",
+        "windeployqt"
+      ]
+    }
+  ],
+  "builtin-baseline": "2f8bf7a5bad48aaef99d80b221fca712f016ab8f"
+}
