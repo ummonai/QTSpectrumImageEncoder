@@ -12,6 +12,11 @@ DrawingCanvas::DrawingCanvas(QWidget* parent)
     setCursor(Qt::CrossCursor);
 }
 
+QImage DrawingCanvas::image() const
+{
+    return m_image.copy(rect());
+}
+
 void DrawingCanvas::paintEvent(QPaintEvent* event)
 {
     QPainter painter(this);

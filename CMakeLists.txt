@@ -14,6 +14,10 @@ qt_add_executable(QTSpectrumImageEncoder
     src/MainWindow.h
     src/DrawingCanvas.cpp
     src/DrawingCanvas.h
+    src/SpectrumEncoder.cpp
+    src/SpectrumEncoder.h
+    src/WavWriter.cpp
+    src/WavWriter.h
 )
 
 target_link_libraries(QTSpectrumImageEncoder PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)

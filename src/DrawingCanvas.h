@@ -11,6 +11,8 @@ class DrawingCanvas : public QWidget
 public:
     explicit DrawingCanvas(QWidget* parent = nullptr);
 
+    QImage image() const;
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
