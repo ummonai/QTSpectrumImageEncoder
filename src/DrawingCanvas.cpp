@@ -25,22 +25,36 @@ QImage DrawingCanvas::image() const
 
 void DrawingCanvas::setBackgroundImage(const QImage& image)
 {
-    if (image.isNull()) {
-        m_backgroundImage = QImage();
-    } else {
-        QImage flattened(image.size(), QImage::Format_RGB32);
-        flattened.fill(backgroundColor);
-        QPainter painter(&flattened);
-        painter.drawImage(QPoint(0, 0), image);
-        painter.end();
-        m_backgroundImage = flattened.convertToFormat(QImage::Format_Grayscale8);
-    }
-    updateScaledBackground();
+    m_sourceImage = image;
+    updateBackgroundImage();
 }
 
 void DrawingCanvas::setBackgroundSettings(const ImageSettings& settings)
 {
+    const bool invertChanged = settings.invert != m_settings.invert;
     m_settings = settings;
+    if (invertChanged)
+        updateBackgroundImage();
+    else
+        updateScaledBackground();
+}
+
+void DrawingCanvas::updateBackgroundImage()
+{
+    if (m_sourceImage.isNull()) {
+        m_backgroundImage = QImage();
+    } else {
+        QImage source = m_sourceImage.convertToFormat(QImage::Format_ARGB32);
+        if (m_settings.invert)
+            source.invertPixels(QImage::InvertRgb);
+
+        QImage flattened(source.size(), QImage::Format_RGB32);
+        flattened.fill(backgroundColor);
+        QPainter painter(&flattened);
+        painter.drawImage(QPoint(0, 0), source);
+        painter.end();
+        m_backgroundImage = flattened.convertToFormat(QImage::Format_Grayscale8);
+    }
     updateScaledBackground();
 }
 
@@ -50,17 +64,22 @@ void DrawingCanvas::updateScaledBackground()
 
     if (!m_backgroundImage.isNull() && width() > 0 && height() > 0) {
         const QSizeF source = m_backgroundImage.size();
-        QSizeF base = source;
-        if (m_settings.fitHorizontally && m_settings.fitVertically)
-            base = size();
-        else if (m_settings.fitHorizontally)
-            base = QSizeF(width(), source.height() * width() / source.width());
-        else if (m_settings.fitVertically)
-            base = QSizeF(source.width() * height() / source.height(), height());
+        double horizontalFactor = m_settings.scale / 100.0;
+        double verticalFactor = horizontalFactor;
+        if (m_settings.fitHorizontally && m_settings.fitVertically) {
+            horizontalFactor = width() / source.width();
+            verticalFactor = height() / source.height();
+        } else if (m_settings.fitHorizontally) {
+            horizontalFactor = verticalFactor = width() / source.width();
+        } else if (m_settings.fitVertically) {
+            horizontalFactor = verticalFactor = height() / source.height();
+        }
 
-        const double factor = m_settings.scale / 100.0;
-        const QSize target(std::max(1, static_cast<int>(std::lround(base.width() * factor))),
-                           std::max(1, static_cast<int>(std::lround(base.height() * factor))));
+        if (m_settings.fitHorizontally != m_settings.fitVertically)
+            emit fittedScaleChanged(horizontalFactor * 100.0);
+
+        const QSize target(std::max(1, static_cast<int>(std::lround(source.width() * horizontalFactor))),
+                           std::max(1, static_cast<int>(std::lround(source.height() * verticalFactor))));
 
         m_scaledBackground = target == m_backgroundImage.size()
             ? m_backgroundImage.copy()

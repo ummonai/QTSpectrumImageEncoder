@@ -55,4 +55,13 @@ deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QWindowsIntegrationPlugin platforms
 deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QModernWindowsStylePlugin styles)
 deploy_qt_plugin(QTSpectrumImageEncoder Qt6::QJpegPlugin imageformats)
 
+if(WIN32 AND DEFINED VCPKG_INSTALLED_DIR)
+    add_custom_command(TARGET QTSpectrumImageEncoder POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}$<$<CONFIG:Debug>:/debug>/bin/jpeg62.dll"
+            "$<TARGET_FILE_DIR:QTSpectrumImageEncoder>/"
+        VERBATIM
+    )
+endif()
+
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT QTSpectrumImageEncoder)

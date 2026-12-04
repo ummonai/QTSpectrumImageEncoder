@@ -12,6 +12,7 @@ struct ImageSettings
     double y = 0.0;
     double scale = 100.0;
     double exposure = 0.0;
+    bool invert = false;
     bool fitHorizontally = false;
     bool fitVertically = true;
 };
@@ -35,6 +36,9 @@ public slots:
     void setBackgroundImage(const QImage& image);
     void setBackgroundSettings(const ImageSettings& settings);
 
+signals:
+    void fittedScaleChanged(double scale);
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
@@ -45,12 +49,14 @@ protected:
 private:
     void drawLineTo(const QPoint& point);
     void ensureImageSize(const QSize& size);
+    void updateBackgroundImage();
     void updateScaledBackground();
     void render(QPainter& painter, const QRect& rect) const;
 
     static constexpr Qt::GlobalColor backgroundColor = Qt::black;
 
     QImage m_image;
+    QImage m_sourceImage;
     QImage m_backgroundImage;
     QImage m_scaledBackground;
     QPoint m_backgroundPosition;

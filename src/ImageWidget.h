@@ -19,6 +19,9 @@ public:
 
     ImageSettings settings() const;
 
+public slots:
+    void setFittedScale(double scale);
+
 signals:
     void imageChanged(const QImage& image);
     void settingsChanged(const ImageSettings& settings);
@@ -37,6 +40,7 @@ private:
     QDoubleSpinBox* m_y = nullptr;
     QDoubleSpinBox* m_scale = nullptr;
     QDoubleSpinBox* m_exposure = nullptr;
+    QCheckBox* m_invert = nullptr;
     QCheckBox* m_fitVertically = nullptr;
     QCheckBox* m_fitHorizontally = nullptr;
     QPushButton* m_removeButton = nullptr;

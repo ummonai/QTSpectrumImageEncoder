@@ -44,6 +44,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_canvas->setBackgroundSettings(imageWidget->settings());
     connect(imageWidget, &ImageWidget::imageChanged, m_canvas, &DrawingCanvas::setBackgroundImage);
     connect(imageWidget, &ImageWidget::settingsChanged, m_canvas, &DrawingCanvas::setBackgroundSettings);
+    connect(m_canvas, &DrawingCanvas::fittedScaleChanged, imageWidget, &ImageWidget::setFittedScale);
     layout->addWidget(imageWidget);
 
     layout->addWidget(m_canvas, 1);
