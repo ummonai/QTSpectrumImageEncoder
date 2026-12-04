@@ -3,3 +3,5 @@ vcpkg_installed/
 .vs/
 out/
 CMakeUserPresets.json
+testdata/*.wav
+testdata/level_test_legend.csv
