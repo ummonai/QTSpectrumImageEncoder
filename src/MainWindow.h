@@ -4,6 +4,7 @@
 
 class DrawingCanvas;
 class EncoderParametersWidget;
+class SpectrogramView;
 
 class MainWindow : public QMainWindow
 {
@@ -17,5 +18,6 @@ private slots:
 
 private:
     DrawingCanvas* m_canvas = nullptr;
+    SpectrogramView* m_spectrogram = nullptr;
     EncoderParametersWidget* m_parameters = nullptr;
 };
