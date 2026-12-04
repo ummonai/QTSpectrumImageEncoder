@@ -36,4 +36,7 @@ private:
     QDoubleSpinBox* m_tailoffFactor = nullptr;
     QCheckBox* m_normalize = nullptr;
     QDoubleSpinBox* m_normalizedPeak = nullptr;
+    QCheckBox* m_logMapping = nullptr;
+    QDoubleSpinBox* m_logRange = nullptr;
+    QCheckBox* m_randomPhase = nullptr;
 };

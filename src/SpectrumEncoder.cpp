@@ -3,6 +3,13 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <random>
+
+namespace {
+
+constexpr std::mt19937::result_type randomPhaseSeed = 20240601;
+
+}
 
 SpectrumEncoder::SpectrumEncoder(EncoderParameters parameters)
     : m_parameters(parameters)
@@ -33,23 +40,34 @@ std::vector<int16_t> SpectrumEncoder::encode(const QImage& image) const
             envelope[i] = 1.0 - static_cast<double>(i - tailoffStart + 1) / tailoffSamples;
     }
 
+    double amplitudes[256] = {};
+    for (int level = 1; level < 256; ++level) {
+        const double normalized = level / 255.0;
+        const double gain = p.logMapping ? std::pow(10.0, (normalized - 1.0) * p.logRangeDb / 20.0) : normalized;
+        amplitudes[level] = gain / p.spectralResolution;
+    }
+
     std::vector<double> mix(static_cast<size_t>(samplesPerColumn) * width, 0.0);
+
+    std::mt19937 random(randomPhaseSeed);
+    std::uniform_real_distribution<double> phaseDistribution(0.0, 2.0 * std::numbers::pi);
 
     for (int y = 0; y < height; ++y) {
         const uchar* row = source.constScanLine(y);
         const double frequency = p.lowFrequency + (p.spectralResolution - y) * frequencyStep;
         const double angularStep = 2.0 * std::numbers::pi * frequency / p.sampleRate;
+        const double phase = p.randomPhase ? phaseDistribution(random) : 0.0;
 
         for (int x = 0; x < width; ++x) {
             const uchar intensity = row[x];
             if (intensity == 0)
                 continue;
 
-            const double amplitude = intensity / 255.0 / p.spectralResolution;
+            const double amplitude = amplitudes[intensity];
             const size_t offset = static_cast<size_t>(x) * samplesPerColumn;
 
             for (uint32_t i = 0; i < samplesPerColumn; ++i)
-                mix[offset + i] += amplitude * envelope[i] * std::sin(angularStep * (offset + i));
+                mix[offset + i] += amplitude * envelope[i] * std::sin(angularStep * (offset + i) + phase);
         }
     }
 

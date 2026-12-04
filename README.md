@@ -2,6 +2,56 @@
 
 App for encoding an image into the spectrogram of an audio file using Qt 6 for GUI.
 
+## Features
+
+### Basic drawing
+
+Draw directly on the canvas with the mouse. The canvas maps to the spectrum: the
+horizontal axis is time, the vertical axis is frequency (low at the bottom).
+
+- **Drawing -> Pen size** – pen width in pixels
+- **Drawing -> Intensity** – pen brightness
+- **Drawing -> Clear** – erases the drawing
+
+### Image import with simple processing
+
+**Image -> Load...** places a PNG, JPG or BMP image under the drawing. The image
+is converted to grayscale and can be adjusted:
+
+- **Image -> X / Y** – position of the bottom-left corner, in percent of the
+  spectrum length and frequency range
+- **Image -> Scale** – size in percent of the original image
+- **Image -> Fit vertically / Fit horizontally** – fit the image to the full
+  frequency range or the full length (both together stretch it to the whole
+  spectrum); **Image -> Scale** then shows the resulting value
+- **Image -> Exposure** – brightness in stops (+1 EV doubles, −1 EV halves)
+- **Image -> Invert** – inverts brightness; transparent areas stay silent
+- **Image -> Remove** – removes the image
+
+### Logarithmic (dB) mapping
+
+Pixel brightness is mapped to a level in decibels instead of a linear amplitude
+(**Conversion -> Log mapping**, default range 80 dB). The darkest non-black pixel
+sits at the bottom of the range and white at 0 dB.
+
+Spectrograms are displayed on a dB scale, so with linear amplitude mapping the
+whole grayscale range was squeezed into the top part of the display (50 % gray is
+only −6 dB) and the spectrum looked "burnt out": mid-tones appeared almost white
+and details were visible only after lowering the exposure a lot. With dB mapping
+gray levels of the image correspond to brightness levels of the spectrogram.
+
+### Randomized phase
+
+Each image row is a sine with its own frequency. Rows are evenly spaced in
+frequency, so when all sines start with the same phase they add up to a train of
+clicks repeating every 1 / (frequency step) seconds. This shows up as vertical
+stripes in the spectrogram and creates high peaks that make normalization turn
+the rest of the signal down.
+
+**Conversion -> Random phase** gives every row a random starting phase (with a
+fixed seed, so the result is repeatable), which removes the stripes and lowers
+the crest factor.
+
 ## Environment setup (Windows: VS+vcpkg)
 
 ### Requirements
@@ -43,7 +93,7 @@ App for encoding an image into the spectrogram of an audio file using Qt 6 for G
 
 ### Working in Visual Studio
 
-- `File → Open → Folder…` → select the repository folder and choose the
+- `File -> Open -> Folder…` -> select the repository folder and choose the
   `Visual Studio 2026 x64` preset, or
 - after step 3, open `build\vs2026-x64\QTSpectrumImageEncoder.slnx`.
 
@@ -51,7 +101,7 @@ App for encoding an image into the spectrogram of an audio file using Qt 6 for G
 
 - The vcpkg version is pinned by `builtin-baseline` in `vcpkg.json`. To update Qt:
   `git -C $env:VCPKG_ROOT pull`, then `vcpkg x-update-baseline`.
-- Qt modules are selected in `vcpkg.json` → `qtbase.features`.
+- Qt modules are selected in `vcpkg.json` -> `qtbase.features`.
 
 ## Environment setup (Linux)
 

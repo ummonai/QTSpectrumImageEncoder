@@ -17,6 +17,9 @@ struct EncoderParameters
     double tailoffFactor = 0.1;
     bool normalize = true;
     double normalizedPeakDb = -1.0;
+    bool logMapping = true;
+    double logRangeDb = 80.0;
+    bool randomPhase = true;
 };
 
 class SpectrumEncoder

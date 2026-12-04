@@ -44,6 +44,19 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     m_normalizedPeak->setSingleStep(0.5);
     m_normalizedPeak->setSuffix(tr(" dB"));
 
+    m_logMapping = new QCheckBox(tr("Log mapping"), this);
+    m_logMapping->setToolTip(tr("Map pixel brightness to level in decibels instead of linear amplitude"));
+
+    m_logRange = new QDoubleSpinBox(this);
+    m_logRange->setRange(10.0, 120.0);
+    m_logRange->setDecimals(0);
+    m_logRange->setSingleStep(5.0);
+    m_logRange->setSuffix(tr(" dB"));
+    m_logRange->setToolTip(tr("Level range between the darkest and the brightest non-black pixel"));
+
+    m_randomPhase = new QCheckBox(tr("Random phase"), this);
+    m_randomPhase->setToolTip(tr("Start every row with a random phase to avoid vertical stripes and high peaks"));
+
     auto* layout = new QGridLayout(this);
     auto addField = [this, layout](int row, int column, const QString& label, QWidget* field) {
         auto* fieldLabel = new QLabel(label, this);
@@ -57,10 +70,13 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     addField(0, 2, tr("High frequency"), m_highFrequency);
     addField(0, 3, tr("Pixels per second"), m_pixelsPerSecond);
     addField(1, 0, tr("Sample rate"), m_sampleRate);
+    layout->addWidget(m_randomPhase, 0, 8);
     layout->addWidget(m_performTailoff, 1, 2, Qt::AlignRight);
     layout->addWidget(m_tailoffFactor, 1, 3);
     layout->addWidget(m_normalize, 1, 4, Qt::AlignRight);
     layout->addWidget(m_normalizedPeak, 1, 5);
+    layout->addWidget(m_logMapping, 1, 6, Qt::AlignRight);
+    layout->addWidget(m_logRange, 1, 7);
 
     connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::resetHighFrequencyToNyquist);
     connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::sampleRateChanged);
@@ -68,6 +84,7 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     connect(m_highFrequency, &QDoubleSpinBox::valueChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
     connect(m_performTailoff, &QCheckBox::toggled, this, &EncoderParametersWidget::updateEnabledState);
     connect(m_normalize, &QCheckBox::toggled, this, &EncoderParametersWidget::updateEnabledState);
+    connect(m_logMapping, &QCheckBox::toggled, this, &EncoderParametersWidget::updateEnabledState);
 
     setParameters(EncoderParameters {});
 }
@@ -84,6 +101,9 @@ EncoderParameters EncoderParametersWidget::parameters() const
     parameters.tailoffFactor = m_tailoffFactor->value();
     parameters.normalize = m_normalize->isChecked();
     parameters.normalizedPeakDb = m_normalizedPeak->value();
+    parameters.logMapping = m_logMapping->isChecked();
+    parameters.logRangeDb = m_logRange->value();
+    parameters.randomPhase = m_randomPhase->isChecked();
     return parameters;
 }
 
@@ -108,6 +128,9 @@ void EncoderParametersWidget::setParameters(const EncoderParameters& parameters)
     m_tailoffFactor->setValue(parameters.tailoffFactor);
     m_normalize->setChecked(parameters.normalize);
     m_normalizedPeak->setValue(parameters.normalizedPeakDb);
+    m_logMapping->setChecked(parameters.logMapping);
+    m_logRange->setValue(parameters.logRangeDb);
+    m_randomPhase->setChecked(parameters.randomPhase);
 
     updateFrequencyLimits();
     updateEnabledState();
@@ -134,4 +157,5 @@ void EncoderParametersWidget::updateEnabledState()
 {
     m_tailoffFactor->setEnabled(m_performTailoff->isChecked());
     m_normalizedPeak->setEnabled(m_normalize->isChecked());
+    m_logRange->setEnabled(m_logMapping->isChecked());
 }
