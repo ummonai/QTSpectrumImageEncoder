@@ -15,6 +15,8 @@ public:
     void setSpectrogram(const QImage& levels);
     void setColorTable(const QList<QRgb>& colorTable);
 
+    QImage image() const { return m_spectrogram; }
+
 protected:
     void paintEvent(QPaintEvent* event) override;
 

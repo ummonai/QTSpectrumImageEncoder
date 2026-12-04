@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 
+class QPushButton;
 class DrawingCanvas;
 class EncoderParametersWidget;
 class SpectrogramSettingsWidget;
@@ -24,6 +25,8 @@ private slots:
     void updateSpectrogram();
     void updateColorMap();
     void updateSpectrogramPixelsPerSecond();
+    void exportWav();
+    void exportPng();
 
 private:
     SpectrogramParameters spectrogramParameters() const;
@@ -32,6 +35,7 @@ private:
     SpectrogramView* m_spectrogram = nullptr;
     EncoderParametersWidget* m_parameters = nullptr;
     SpectrogramSettingsWidget* m_spectrogramSettings = nullptr;
+    QPushButton* m_exportWavButton = nullptr;
     std::vector<int16_t> m_samples;
     uint32_t m_samplesSampleRate = 0;
 };

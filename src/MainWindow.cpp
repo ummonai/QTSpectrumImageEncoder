@@ -8,12 +8,17 @@
 #include "SpectrogramSettingsWidget.h"
 #include "SpectrogramView.h"
 #include "SpectrumEncoder.h"
+#include "WavWriter.h"
 
 #include <QApplication>
+#include <QFileDialog>
 #include <QHBoxLayout>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QVBoxLayout>
+
+#include <filesystem>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -40,10 +45,19 @@ MainWindow::MainWindow(QWidget* parent)
     m_parameters = new EncoderParametersWidget(central);
     controlsLayout->addWidget(m_parameters, 1);
 
+    auto* buttonsLayout = new QVBoxLayout;
+
     auto* convertButton = new QPushButton(tr("Convert"), central);
     convertButton->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     connect(convertButton, &QPushButton::clicked, this, &MainWindow::convert);
-    controlsLayout->addWidget(convertButton);
+    buttonsLayout->addWidget(convertButton, 1);
+
+    m_exportWavButton = new QPushButton(tr("Export WAV"), central);
+    m_exportWavButton->setEnabled(false);
+    connect(m_exportWavButton, &QPushButton::clicked, this, &MainWindow::exportWav);
+    buttonsLayout->addWidget(m_exportWavButton);
+
+    controlsLayout->addLayout(buttonsLayout);
 
     layout->addLayout(controlsLayout);
 
@@ -54,6 +68,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(m_spectrogramSettings, &SpectrogramSettingsWidget::fftSizeChanged, this, &MainWindow::updateSpectrogram);
     connect(m_spectrogramSettings, &SpectrogramSettingsWidget::windowFunctionChanged, this, &MainWindow::updateSpectrogram);
     connect(m_spectrogramSettings, &SpectrogramSettingsWidget::colorMapChanged, this, &MainWindow::updateColorMap);
+    connect(m_spectrogramSettings, &SpectrogramSettingsWidget::exportPngRequested, this, &MainWindow::exportPng);
     layout->addWidget(m_spectrogramSettings);
 
     connect(m_parameters, &EncoderParametersWidget::sampleRateChanged, this, &MainWindow::updateSpectrogramPixelsPerSecond);
@@ -73,6 +88,8 @@ void MainWindow::convert()
     m_samples = encoder.encode(m_canvas->image());
     m_samplesSampleRate = encoder.parameters().sampleRate;
     updateSpectrogram();
+    m_exportWavButton->setEnabled(!m_samples.empty());
+    m_spectrogramSettings->setExportEnabled(!m_spectrogram->image().isNull());
 
     QApplication::restoreOverrideCursor();
 
@@ -103,6 +120,34 @@ void MainWindow::updateSpectrogramPixelsPerSecond()
 {
     const uint32_t sampleRate = m_samples.empty() ? m_parameters->parameters().sampleRate : m_samplesSampleRate;
     m_spectrogramSettings->setPixelsPerSecond(sampleRate / static_cast<double>(spectrogramParameters().hopSize));
+}
+
+void MainWindow::exportWav()
+{
+    const QString path = QFileDialog::getSaveFileName(this, tr("Export WAV"), QStringLiteral("output.wav"), tr("WAV files (*.wav)"));
+    if (path.isEmpty())
+        return;
+
+    if (!wav::writeMono16(std::filesystem::path(path.toStdWString()), m_samples, m_samplesSampleRate)) {
+        QMessageBox::critical(this, tr("Export WAV"), tr("Could not write %1").arg(path));
+        return;
+    }
+
+    statusBar()->showMessage(tr("Saved %1").arg(path));
+}
+
+void MainWindow::exportPng()
+{
+    const QString path = QFileDialog::getSaveFileName(this, tr("Export PNG"), QStringLiteral("spectrogram.png"), tr("PNG images (*.png)"));
+    if (path.isEmpty())
+        return;
+
+    if (!m_spectrogram->image().save(path, "PNG")) {
+        QMessageBox::critical(this, tr("Export PNG"), tr("Could not write %1").arg(path));
+        return;
+    }
+
+    statusBar()->showMessage(tr("Saved %1").arg(path));
 }
 
 void MainWindow::updateColorMap()

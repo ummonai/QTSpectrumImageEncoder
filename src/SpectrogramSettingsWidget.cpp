@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPushButton>
 
 SpectrogramSettingsWidget::SpectrogramSettingsWidget(QWidget* parent)
     : QGroupBox(tr("Spectrogram"), parent)
@@ -54,9 +55,19 @@ SpectrogramSettingsWidget::SpectrogramSettingsWidget(QWidget* parent)
     layout->addWidget(m_colorMap);
     layout->addStretch(1);
 
+    m_exportPng = new QPushButton(tr("Export PNG"), this);
+    m_exportPng->setEnabled(false);
+    connect(m_exportPng, &QPushButton::clicked, this, &SpectrogramSettingsWidget::exportPngRequested);
+    layout->addWidget(m_exportPng);
+
     connect(m_fftSize, &QComboBox::currentIndexChanged, this, [this] { emit fftSizeChanged(fftSize()); });
     connect(m_window, &QComboBox::currentIndexChanged, this, &SpectrogramSettingsWidget::windowFunctionChanged);
     connect(m_colorMap, &QComboBox::currentIndexChanged, this, &SpectrogramSettingsWidget::colorMapChanged);
+}
+
+void SpectrogramSettingsWidget::setExportEnabled(bool enabled)
+{
+    m_exportPng->setEnabled(enabled);
 }
 
 void SpectrogramSettingsWidget::setPixelsPerSecond(double pixelsPerSecond)
