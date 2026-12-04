@@ -12,6 +12,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/main.cpp
     src/MainWindow.cpp
     src/MainWindow.h
+    src/ColorMaps.cpp
+    src/ColorMaps.h
     src/DrawingCanvas.cpp
     src/DrawingCanvas.h
     src/DrawingToolsWidget.cpp
@@ -20,6 +22,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/EncoderParametersWidget.h
     src/Spectrogram.cpp
     src/Spectrogram.h
+    src/SpectrogramSettingsWidget.cpp
+    src/SpectrogramSettingsWidget.h
     src/SpectrogramView.cpp
     src/SpectrogramView.h
     src/SpectrumEncoder.cpp

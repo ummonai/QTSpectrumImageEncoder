@@ -5,3 +5,5 @@ out/
 CMakeUserPresets.json
 testdata/*.wav
 testdata/level_test_legend.csv
+desktop.ini
+testdata/colors/

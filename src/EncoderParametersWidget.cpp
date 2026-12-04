@@ -8,7 +8,7 @@
 #include <QSpinBox>
 
 EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
-    : QGroupBox(tr("Parameters"), parent)
+    : QGroupBox(tr("Conversion"), parent)
 {
     m_outputLength = new QDoubleSpinBox(this);
     m_outputLength->setRange(0.1, 600.0);
@@ -63,6 +63,7 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     layout->addWidget(m_normalizedPeak, 1, 5);
 
     connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::resetHighFrequencyToNyquist);
+    connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::sampleRateChanged);
     connect(m_lowFrequency, &QDoubleSpinBox::valueChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
     connect(m_highFrequency, &QDoubleSpinBox::valueChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
     connect(m_performTailoff, &QCheckBox::toggled, this, &EncoderParametersWidget::updateEnabledState);

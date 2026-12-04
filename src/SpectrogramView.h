@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QImage>
+#include <QList>
+#include <QRgb>
 #include <QWidget>
 
 class SpectrogramView : public QWidget
@@ -10,11 +12,16 @@ class SpectrogramView : public QWidget
 public:
     explicit SpectrogramView(QWidget* parent = nullptr);
 
-    void setSpectrogram(const QImage& spectrogram);
+    void setSpectrogram(const QImage& levels);
+    void setColorTable(const QList<QRgb>& colorTable);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
+    void updateImage();
+
+    QImage m_levels;
+    QList<QRgb> m_colorTable;
     QImage m_spectrogram;
 };

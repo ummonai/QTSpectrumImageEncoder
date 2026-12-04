@@ -1,9 +1,11 @@
 #include "MainWindow.h"
 
+#include "ColorMaps.h"
 #include "DrawingCanvas.h"
 #include "DrawingToolsWidget.h"
 #include "EncoderParametersWidget.h"
 #include "Spectrogram.h"
+#include "SpectrogramSettingsWidget.h"
 #include "SpectrogramView.h"
 #include "SpectrumEncoder.h"
 
@@ -48,6 +50,17 @@ MainWindow::MainWindow(QWidget* parent)
     m_spectrogram = new SpectrogramView(central);
     layout->addWidget(m_spectrogram, 1);
 
+    m_spectrogramSettings = new SpectrogramSettingsWidget(central);
+    connect(m_spectrogramSettings, &SpectrogramSettingsWidget::fftSizeChanged, this, &MainWindow::updateSpectrogram);
+    connect(m_spectrogramSettings, &SpectrogramSettingsWidget::windowFunctionChanged, this, &MainWindow::updateSpectrogram);
+    connect(m_spectrogramSettings, &SpectrogramSettingsWidget::colorMapChanged, this, &MainWindow::updateColorMap);
+    layout->addWidget(m_spectrogramSettings);
+
+    connect(m_parameters, &EncoderParametersWidget::sampleRateChanged, this, &MainWindow::updateSpectrogramPixelsPerSecond);
+
+    updateColorMap();
+    updateSpectrogramPixelsPerSecond();
+
     setCentralWidget(central);
     statusBar();
 }
@@ -57,11 +70,42 @@ void MainWindow::convert()
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
     const SpectrumEncoder encoder(m_parameters->parameters());
-    const std::vector<int16_t> samples = encoder.encode(m_canvas->image());
-    m_spectrogram->setSpectrogram(computeSpectrogram(samples));
+    m_samples = encoder.encode(m_canvas->image());
+    m_samplesSampleRate = encoder.parameters().sampleRate;
+    updateSpectrogram();
 
     QApplication::restoreOverrideCursor();
 
-    const double seconds = samples.size() / static_cast<double>(encoder.parameters().sampleRate);
+    const double seconds = m_samples.size() / static_cast<double>(encoder.parameters().sampleRate);
     statusBar()->showMessage(tr("Generated %1 s of audio").arg(locale().toString(seconds, 'f', 1)));
+}
+
+SpectrogramParameters MainWindow::spectrogramParameters() const
+{
+    SpectrogramParameters parameters;
+    parameters.fftSize = m_spectrogramSettings->fftSize();
+    parameters.hopSize = parameters.fftSize / 4;
+    parameters.window = m_spectrogramSettings->windowFunction();
+    return parameters;
+}
+
+void MainWindow::updateSpectrogram()
+{
+    updateSpectrogramPixelsPerSecond();
+
+    if (m_samples.empty())
+        return;
+
+    m_spectrogram->setSpectrogram(computeSpectrogram(m_samples, spectrogramParameters()));
+}
+
+void MainWindow::updateSpectrogramPixelsPerSecond()
+{
+    const uint32_t sampleRate = m_samples.empty() ? m_parameters->parameters().sampleRate : m_samplesSampleRate;
+    m_spectrogramSettings->setPixelsPerSecond(sampleRate / static_cast<double>(spectrogramParameters().hopSize));
+}
+
+void MainWindow::updateColorMap()
+{
+    m_spectrogram->setColorTable(colorTable(colorMaps().at(m_spectrogramSettings->colorMapIndex())));
 }

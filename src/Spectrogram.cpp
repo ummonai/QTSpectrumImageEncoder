@@ -1,5 +1,7 @@
 #include "Spectrogram.h"
 
+#include <QObject>
+
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -36,6 +38,54 @@ void fft(std::vector<std::complex<double>>& data)
     }
 }
 
+double windowValue(WindowFunction function, int i, int size)
+{
+    const double x = 2.0 * std::numbers::pi * i / (size - 1);
+
+    switch (function) {
+    case WindowFunction::Hann:
+        return 0.5 - 0.5 * std::cos(x);
+    case WindowFunction::Hamming:
+        return 0.54 - 0.46 * std::cos(x);
+    case WindowFunction::Blackman:
+        return 0.42 - 0.5 * std::cos(x) + 0.08 * std::cos(2.0 * x);
+    case WindowFunction::BlackmanHarris:
+        return 0.35875 - 0.48829 * std::cos(x) + 0.14128 * std::cos(2.0 * x) - 0.01168 * std::cos(3.0 * x);
+    case WindowFunction::Rectangular:
+        return 1.0;
+    }
+    return 1.0;
+}
+
+}
+
+const std::vector<WindowFunction>& windowFunctions()
+{
+    static const std::vector<WindowFunction> functions = {
+        WindowFunction::Hann,
+        WindowFunction::Hamming,
+        WindowFunction::Blackman,
+        WindowFunction::BlackmanHarris,
+        WindowFunction::Rectangular,
+    };
+    return functions;
+}
+
+QString windowFunctionName(WindowFunction function)
+{
+    switch (function) {
+    case WindowFunction::Hann:
+        return QObject::tr("Hann");
+    case WindowFunction::Hamming:
+        return QObject::tr("Hamming");
+    case WindowFunction::Blackman:
+        return QObject::tr("Blackman");
+    case WindowFunction::BlackmanHarris:
+        return QObject::tr("Blackman-Harris");
+    case WindowFunction::Rectangular:
+        return QObject::tr("Rectangular");
+    }
+    return {};
 }
 
 QImage computeSpectrogram(const std::vector<int16_t>& samples, SpectrogramParameters parameters)
@@ -51,7 +101,7 @@ QImage computeSpectrogram(const std::vector<int16_t>& samples, SpectrogramParame
 
     std::vector<double> window(fftSize);
     for (int i = 0; i < fftSize; ++i)
-        window[i] = 0.5 - 0.5 * std::cos(2.0 * std::numbers::pi * i / (fftSize - 1));
+        window[i] = windowValue(parameters.window, i, fftSize);
 
     std::vector<float> magnitudes(static_cast<size_t>(frames) * bins);
     std::vector<std::complex<double>> buffer(fftSize);

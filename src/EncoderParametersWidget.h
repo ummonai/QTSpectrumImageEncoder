@@ -19,6 +19,9 @@ public:
     EncoderParameters parameters() const;
     void setParameters(const EncoderParameters& parameters);
 
+signals:
+    void sampleRateChanged();
+
 private:
     void updateFrequencyLimits();
     void resetHighFrequencyToNyquist();
