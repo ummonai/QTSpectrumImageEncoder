@@ -59,7 +59,7 @@ std::vector<int16_t> SpectrumEncoder::encode(const QImage& image) const
         for (double value : mix)
             peak = std::max(peak, std::abs(value));
         if (peak > 0.0)
-            gain = p.normalizedPeak / peak;
+            gain = std::pow(10.0, p.normalizedPeakDb / 20.0) / peak;
     }
 
     std::vector<int16_t> samples(mix.size());

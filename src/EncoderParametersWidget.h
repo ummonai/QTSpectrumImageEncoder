@@ -21,6 +21,7 @@ public:
 
 private:
     void updateFrequencyLimits();
+    void resetHighFrequencyToNyquist();
     void updateEnabledState();
 
     QDoubleSpinBox* m_outputLength = nullptr;

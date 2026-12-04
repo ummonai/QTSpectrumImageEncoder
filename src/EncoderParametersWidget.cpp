@@ -39,8 +39,10 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     m_normalize = new QCheckBox(tr("Normalize"), this);
 
     m_normalizedPeak = new QDoubleSpinBox(this);
-    m_normalizedPeak->setRange(0.01, 1.0);
-    m_normalizedPeak->setSingleStep(0.05);
+    m_normalizedPeak->setRange(-60.0, 0.0);
+    m_normalizedPeak->setDecimals(1);
+    m_normalizedPeak->setSingleStep(0.5);
+    m_normalizedPeak->setSuffix(tr(" dB"));
 
     auto* layout = new QGridLayout(this);
     auto addField = [this, layout](int row, int column, const QString& label, QWidget* field) {
@@ -60,7 +62,7 @@ EncoderParametersWidget::EncoderParametersWidget(QWidget* parent)
     layout->addWidget(m_normalize, 1, 4, Qt::AlignRight);
     layout->addWidget(m_normalizedPeak, 1, 5);
 
-    connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
+    connect(m_sampleRate, &QComboBox::currentIndexChanged, this, &EncoderParametersWidget::resetHighFrequencyToNyquist);
     connect(m_lowFrequency, &QDoubleSpinBox::valueChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
     connect(m_highFrequency, &QDoubleSpinBox::valueChanged, this, &EncoderParametersWidget::updateFrequencyLimits);
     connect(m_performTailoff, &QCheckBox::toggled, this, &EncoderParametersWidget::updateEnabledState);
@@ -80,7 +82,7 @@ EncoderParameters EncoderParametersWidget::parameters() const
     parameters.performTailoff = m_performTailoff->isChecked();
     parameters.tailoffFactor = m_tailoffFactor->value();
     parameters.normalize = m_normalize->isChecked();
-    parameters.normalizedPeak = m_normalizedPeak->value();
+    parameters.normalizedPeakDb = m_normalizedPeak->value();
     return parameters;
 }
 
@@ -104,7 +106,7 @@ void EncoderParametersWidget::setParameters(const EncoderParameters& parameters)
     m_performTailoff->setChecked(parameters.performTailoff);
     m_tailoffFactor->setValue(parameters.tailoffFactor);
     m_normalize->setChecked(parameters.normalize);
-    m_normalizedPeak->setValue(parameters.normalizedPeak);
+    m_normalizedPeak->setValue(parameters.normalizedPeakDb);
 
     updateFrequencyLimits();
     updateEnabledState();
@@ -119,6 +121,12 @@ void EncoderParametersWidget::updateFrequencyLimits()
 
     m_highFrequency->setRange(m_lowFrequency->value() + 1.0, nyquist);
     m_lowFrequency->setRange(0.0, m_highFrequency->value() - 1.0);
+}
+
+void EncoderParametersWidget::resetHighFrequencyToNyquist()
+{
+    updateFrequencyLimits();
+    m_highFrequency->setValue(m_highFrequency->maximum());
 }
 
 void EncoderParametersWidget::updateEnabledState()
