@@ -4,6 +4,7 @@
 #include "DrawingCanvas.h"
 #include "DrawingToolsWidget.h"
 #include "EncoderParametersWidget.h"
+#include "ImageWidget.h"
 #include "Spectrogram.h"
 #include "SpectrogramSettingsWidget.h"
 #include "SpectrogramView.h"
@@ -38,6 +39,13 @@ MainWindow::MainWindow(QWidget* parent)
     connect(drawingTools, &DrawingToolsWidget::penIntensityChanged, m_canvas, &DrawingCanvas::setPenIntensity);
     connect(drawingTools, &DrawingToolsWidget::clearRequested, m_canvas, &DrawingCanvas::clear);
     layout->addWidget(drawingTools);
+
+    auto* imageWidget = new ImageWidget(central);
+    m_canvas->setBackgroundSettings(imageWidget->settings());
+    connect(imageWidget, &ImageWidget::imageChanged, m_canvas, &DrawingCanvas::setBackgroundImage);
+    connect(imageWidget, &ImageWidget::settingsChanged, m_canvas, &DrawingCanvas::setBackgroundSettings);
+    layout->addWidget(imageWidget);
+
     layout->addWidget(m_canvas, 1);
 
     auto* controlsLayout = new QHBoxLayout;

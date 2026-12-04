@@ -4,6 +4,18 @@
 #include <QPoint>
 #include <QWidget>
 
+class QPainter;
+
+struct ImageSettings
+{
+    double x = 0.0;
+    double y = 0.0;
+    double scale = 100.0;
+    double exposure = 0.0;
+    bool fitHorizontally = false;
+    bool fitVertically = true;
+};
+
 class DrawingCanvas : public QWidget
 {
     Q_OBJECT
@@ -20,6 +32,8 @@ public slots:
     void setPenSize(int size);
     void setPenIntensity(int intensity);
     void clear();
+    void setBackgroundImage(const QImage& image);
+    void setBackgroundSettings(const ImageSettings& settings);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -31,10 +45,16 @@ protected:
 private:
     void drawLineTo(const QPoint& point);
     void ensureImageSize(const QSize& size);
+    void updateScaledBackground();
+    void render(QPainter& painter, const QRect& rect) const;
 
     static constexpr Qt::GlobalColor backgroundColor = Qt::black;
 
     QImage m_image;
+    QImage m_backgroundImage;
+    QImage m_scaledBackground;
+    QPoint m_backgroundPosition;
+    ImageSettings m_settings;
     int m_penSize = 8;
     int m_penIntensity = 255;
     QPoint m_lastPoint;

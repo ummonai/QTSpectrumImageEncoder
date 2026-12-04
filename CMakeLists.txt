@@ -20,6 +20,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/DrawingToolsWidget.h
     src/EncoderParametersWidget.cpp
     src/EncoderParametersWidget.h
+    src/ImageWidget.cpp
+    src/ImageWidget.h
     src/Spectrogram.cpp
     src/Spectrogram.h
     src/SpectrogramSettingsWidget.cpp

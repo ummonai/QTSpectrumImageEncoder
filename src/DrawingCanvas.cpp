@@ -6,6 +6,7 @@
 #include <QResizeEvent>
 
 #include <algorithm>
+#include <cmath>
 
 DrawingCanvas::DrawingCanvas(QWidget* parent)
     : QWidget(parent)
@@ -16,7 +17,82 @@ DrawingCanvas::DrawingCanvas(QWidget* parent)
 
 QImage DrawingCanvas::image() const
 {
-    return m_image.copy(rect());
+    QImage result(size(), QImage::Format_RGB32);
+    QPainter painter(&result);
+    render(painter, rect());
+    return result;
+}
+
+void DrawingCanvas::setBackgroundImage(const QImage& image)
+{
+    if (image.isNull()) {
+        m_backgroundImage = QImage();
+    } else {
+        QImage flattened(image.size(), QImage::Format_RGB32);
+        flattened.fill(backgroundColor);
+        QPainter painter(&flattened);
+        painter.drawImage(QPoint(0, 0), image);
+        painter.end();
+        m_backgroundImage = flattened.convertToFormat(QImage::Format_Grayscale8);
+    }
+    updateScaledBackground();
+}
+
+void DrawingCanvas::setBackgroundSettings(const ImageSettings& settings)
+{
+    m_settings = settings;
+    updateScaledBackground();
+}
+
+void DrawingCanvas::updateScaledBackground()
+{
+    m_scaledBackground = QImage();
+
+    if (!m_backgroundImage.isNull() && width() > 0 && height() > 0) {
+        const QSizeF source = m_backgroundImage.size();
+        QSizeF base = source;
+        if (m_settings.fitHorizontally && m_settings.fitVertically)
+            base = size();
+        else if (m_settings.fitHorizontally)
+            base = QSizeF(width(), source.height() * width() / source.width());
+        else if (m_settings.fitVertically)
+            base = QSizeF(source.width() * height() / source.height(), height());
+
+        const double factor = m_settings.scale / 100.0;
+        const QSize target(std::max(1, static_cast<int>(std::lround(base.width() * factor))),
+                           std::max(1, static_cast<int>(std::lround(base.height() * factor))));
+
+        m_scaledBackground = target == m_backgroundImage.size()
+            ? m_backgroundImage.copy()
+            : m_backgroundImage.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+        if (m_settings.exposure != 0.0) {
+            const double gain = std::exp2(m_settings.exposure);
+            uchar table[256];
+            for (int level = 0; level < 256; ++level)
+                table[level] = static_cast<uchar>(std::clamp(std::lround(level * gain), 0L, 255L));
+            for (int y = 0; y < m_scaledBackground.height(); ++y) {
+                uchar* line = m_scaledBackground.scanLine(y);
+                for (int x = 0; x < m_scaledBackground.width(); ++x)
+                    line[x] = table[line[x]];
+            }
+        }
+
+        const int left = static_cast<int>(std::lround(m_settings.x / 100.0 * width()));
+        const int bottom = height() - static_cast<int>(std::lround(m_settings.y / 100.0 * height()));
+        m_backgroundPosition = QPoint(left, bottom - target.height());
+    }
+
+    update();
+}
+
+void DrawingCanvas::render(QPainter& painter, const QRect& rect) const
+{
+    painter.fillRect(rect, backgroundColor);
+    if (!m_scaledBackground.isNull())
+        painter.drawImage(m_backgroundPosition, m_scaledBackground);
+    painter.setCompositionMode(QPainter::CompositionMode_Lighten);
+    painter.drawImage(rect, m_image, rect);
 }
 
 void DrawingCanvas::setPenSize(int size)
@@ -38,12 +114,14 @@ void DrawingCanvas::clear()
 void DrawingCanvas::paintEvent(QPaintEvent* event)
 {
     QPainter painter(this);
-    painter.drawImage(event->rect(), m_image, event->rect());
+    painter.setClipRect(event->rect());
+    render(painter, event->rect());
 }
 
 void DrawingCanvas::resizeEvent(QResizeEvent* event)
 {
     ensureImageSize(event->size());
+    updateScaledBackground();
     QWidget::resizeEvent(event);
 }
 
