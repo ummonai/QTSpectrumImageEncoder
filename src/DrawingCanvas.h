@@ -13,6 +13,14 @@ public:
 
     QImage image() const;
 
+    int penSize() const { return m_penSize; }
+    int penIntensity() const { return m_penIntensity; }
+
+public slots:
+    void setPenSize(int size);
+    void setPenIntensity(int intensity);
+    void clear();
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
@@ -24,11 +32,11 @@ private:
     void drawLineTo(const QPoint& point);
     void ensureImageSize(const QSize& size);
 
-    static constexpr int brushSize = 8;
     static constexpr Qt::GlobalColor backgroundColor = Qt::black;
-    static constexpr Qt::GlobalColor brushColor = Qt::white;
 
     QImage m_image;
+    int m_penSize = 8;
+    int m_penIntensity = 255;
     QPoint m_lastPoint;
     bool m_drawing = false;
 };

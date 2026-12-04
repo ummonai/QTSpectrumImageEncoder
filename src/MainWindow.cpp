@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include "DrawingCanvas.h"
+#include "DrawingToolsWidget.h"
 #include "EncoderParametersWidget.h"
 #include "Spectrogram.h"
 #include "SpectrogramView.h"
@@ -22,6 +23,14 @@ MainWindow::MainWindow(QWidget* parent)
     auto* layout = new QVBoxLayout(central);
 
     m_canvas = new DrawingCanvas(central);
+
+    auto* drawingTools = new DrawingToolsWidget(central);
+    drawingTools->setPenSize(m_canvas->penSize());
+    drawingTools->setPenIntensity(m_canvas->penIntensity());
+    connect(drawingTools, &DrawingToolsWidget::penSizeChanged, m_canvas, &DrawingCanvas::setPenSize);
+    connect(drawingTools, &DrawingToolsWidget::penIntensityChanged, m_canvas, &DrawingCanvas::setPenIntensity);
+    connect(drawingTools, &DrawingToolsWidget::clearRequested, m_canvas, &DrawingCanvas::clear);
+    layout->addWidget(drawingTools);
     layout->addWidget(m_canvas, 1);
 
     auto* controlsLayout = new QHBoxLayout;
