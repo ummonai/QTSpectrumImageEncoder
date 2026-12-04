@@ -3,6 +3,7 @@
 #include <QMainWindow>
 
 class DrawingCanvas;
+class EncoderParametersWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -16,4 +17,5 @@ private slots:
 
 private:
     DrawingCanvas* m_canvas = nullptr;
+    EncoderParametersWidget* m_parameters = nullptr;
 };

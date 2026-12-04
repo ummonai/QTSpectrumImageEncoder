@@ -14,6 +14,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/MainWindow.h
     src/DrawingCanvas.cpp
     src/DrawingCanvas.h
+    src/EncoderParametersWidget.cpp
+    src/EncoderParametersWidget.h
     src/SpectrumEncoder.cpp
     src/SpectrumEncoder.h
     src/WavWriter.cpp

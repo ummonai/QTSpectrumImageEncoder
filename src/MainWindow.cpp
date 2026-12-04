@@ -1,11 +1,13 @@
 #include "MainWindow.h"
 
 #include "DrawingCanvas.h"
+#include "EncoderParametersWidget.h"
 #include "SpectrumEncoder.h"
 #include "WavWriter.h"
 
 #include <QApplication>
 #include <QFileDialog>
+#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QStatusBar>
@@ -17,7 +19,7 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle(tr("QTSpectrumImageEncoder"));
-    resize(800, 600);
+    resize(1200, 480);
 
     auto* central = new QWidget(this);
     auto* layout = new QVBoxLayout(central);
@@ -25,9 +27,17 @@ MainWindow::MainWindow(QWidget* parent)
     m_canvas = new DrawingCanvas(central);
     layout->addWidget(m_canvas, 1);
 
+    auto* controlsLayout = new QHBoxLayout;
+
+    m_parameters = new EncoderParametersWidget(central);
+    controlsLayout->addWidget(m_parameters, 1);
+
     auto* convertButton = new QPushButton(tr("Convert"), central);
+    convertButton->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     connect(convertButton, &QPushButton::clicked, this, &MainWindow::convert);
-    layout->addWidget(convertButton);
+    controlsLayout->addWidget(convertButton);
+
+    layout->addLayout(controlsLayout);
 
     setCentralWidget(central);
     statusBar();
@@ -41,7 +51,7 @@ void MainWindow::convert()
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
-    const SpectrumEncoder encoder;
+    const SpectrumEncoder encoder(m_parameters->parameters());
     const std::vector<int16_t> samples = encoder.encode(m_canvas->image());
     const bool saved = wav::writeMono16(std::filesystem::path(path.toStdWString()), samples, encoder.parameters().sampleRate);
 

@@ -8,6 +8,7 @@
 struct EncoderParameters
 {
     uint32_t spectralResolution = 512;
+    double outputLength = 10.0;
     double lowFrequency = 1.0;
     double highFrequency = 22050.0;
     uint32_t pixelsPerSecond = 64;

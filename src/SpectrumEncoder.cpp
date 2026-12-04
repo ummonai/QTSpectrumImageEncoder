@@ -16,9 +16,8 @@ std::vector<int16_t> SpectrumEncoder::encode(const QImage& image) const
 
     const auto& p = m_parameters;
 
-    const double aspectRatio = image.width() / static_cast<double>(image.height());
     const int height = static_cast<int>(p.spectralResolution);
-    const int width = std::max(1, static_cast<int>(std::lround(height * aspectRatio)));
+    const int width = std::max(1, static_cast<int>(std::lround(p.outputLength * p.pixelsPerSecond)));
 
     const QImage source = image.convertToFormat(QImage::Format_Grayscale8)
                               .scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
