@@ -52,6 +52,22 @@ the rest of the signal down.
 fixed seed, so the result is repeatable), which removes the stripes and lowers
 the crest factor.
 
+## Limitations
+
+The drawing/image canvas size scales with the window, but before conversion it is
+resampled to the encoder input size. The height is set to a constant 512 pixels
+(TODO) and the width is calculated from **Conversion -> Output length** ×
+**Conversion -> Pixels per second** (e.g. 10 s × 64 = 640 pixels).
+
+As a result:
+
+- An imported image is resampled twice (original -> canvas -> encoder input), so
+  details are lost when the canvas is smaller than the encoder input (the canvas
+  is usually lower than 512 pixels).
+- The drawing is stored in canvas pixels and does not scale with the window, so
+  its position in time and frequency depends on the window size at the moment of
+  conversion.
+
 ## Environment setup (Windows: VS+vcpkg)
 
 ### Requirements
