@@ -12,6 +12,7 @@ class DrawingCanvas;
 class EncoderParametersWidget;
 class SpectrogramSettingsWidget;
 class SpectrogramView;
+class WaveformView;
 
 class MainWindow : public QMainWindow
 {
@@ -33,6 +34,7 @@ private:
 
     DrawingCanvas* m_canvas = nullptr;
     SpectrogramView* m_spectrogram = nullptr;
+    WaveformView* m_waveform = nullptr;
     EncoderParametersWidget* m_parameters = nullptr;
     SpectrogramSettingsWidget* m_spectrogramSettings = nullptr;
     QPushButton* m_exportWavButton = nullptr;

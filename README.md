@@ -57,7 +57,7 @@ the crest factor.
 The drawing/image canvas size scales with the window, but before conversion it is
 resampled to the encoder input size. The height is set to a constant 512 pixels
 (TODO) and the width is calculated from **Conversion -> Output length** ×
-**Conversion -> Pixels per second** (e.g. 10 s × 64 = 640 pixels).
+**Conversion -> Pixels per second** (e.g. 10 s × 256 = 2560 pixels).
 
 As a result:
 

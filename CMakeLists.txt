@@ -32,6 +32,8 @@ qt_add_executable(QTSpectrumImageEncoder
     src/SpectrumEncoder.h
     src/WavWriter.cpp
     src/WavWriter.h
+    src/WaveformView.cpp
+    src/WaveformView.h
 )
 
 target_link_libraries(QTSpectrumImageEncoder PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)

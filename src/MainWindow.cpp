@@ -10,6 +10,7 @@
 #include "SpectrogramView.h"
 #include "SpectrumEncoder.h"
 #include "WavWriter.h"
+#include "WaveformView.h"
 
 #include <QApplication>
 #include <QFileDialog>
@@ -47,7 +48,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(m_canvas, &DrawingCanvas::fittedScaleChanged, imageWidget, &ImageWidget::setFittedScale);
     layout->addWidget(imageWidget);
 
-    layout->addWidget(m_canvas, 1);
+    layout->addWidget(m_canvas, 2);
 
     auto* controlsLayout = new QHBoxLayout;
 
@@ -71,7 +72,10 @@ MainWindow::MainWindow(QWidget* parent)
     layout->addLayout(controlsLayout);
 
     m_spectrogram = new SpectrogramView(central);
-    layout->addWidget(m_spectrogram, 1);
+    layout->addWidget(m_spectrogram, 2);
+
+    m_waveform = new WaveformView(central);
+    layout->addWidget(m_waveform, 1);
 
     m_spectrogramSettings = new SpectrogramSettingsWidget(central);
     connect(m_spectrogramSettings, &SpectrogramSettingsWidget::fftSizeChanged, this, &MainWindow::updateSpectrogram);
@@ -96,6 +100,7 @@ void MainWindow::convert()
     const SpectrumEncoder encoder(m_parameters->parameters());
     m_samples = encoder.encode(m_canvas->image());
     m_samplesSampleRate = encoder.parameters().sampleRate;
+    m_waveform->setSamples(m_samples);
     updateSpectrogram();
     m_exportWavButton->setEnabled(!m_samples.empty());
     m_spectrogramSettings->setExportEnabled(!m_spectrogram->image().isNull());

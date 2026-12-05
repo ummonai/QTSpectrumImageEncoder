@@ -11,7 +11,7 @@ struct EncoderParameters
     double outputLength = 10.0;
     double lowFrequency = 0.0;
     double highFrequency = 22050.0;
-    uint32_t pixelsPerSecond = 64;
+    uint32_t pixelsPerSecond = 256;
     uint32_t sampleRate = 44100;
     bool performTailoff = false;
     double tailoffFactor = 0.1;
