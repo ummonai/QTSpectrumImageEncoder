@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 
+#include "AudioPlayer.h"
 #include "ColorMaps.h"
 #include "DrawingCanvas.h"
 #include "DrawingToolsWidget.h"
@@ -20,6 +21,7 @@
 #include <QStatusBar>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <filesystem>
 
 MainWindow::MainWindow(QWidget* parent)
@@ -67,6 +69,17 @@ MainWindow::MainWindow(QWidget* parent)
     connect(m_exportWavButton, &QPushButton::clicked, this, &MainWindow::exportWav);
     buttonsLayout->addWidget(m_exportWavButton);
 
+    m_playButton = new QPushButton(tr("Play"), central);
+    m_playButton->setEnabled(false);
+    connect(m_playButton, &QPushButton::clicked, this, &MainWindow::togglePlayback);
+    buttonsLayout->addWidget(m_playButton);
+
+    m_player = new AudioPlayer(this);
+    connect(m_player, &AudioPlayer::positionChanged, this, &MainWindow::updatePlayhead);
+    connect(m_player, &AudioPlayer::playingChanged, this, [this](bool playing) {
+        m_playButton->setText(playing ? tr("Stop") : tr("Play"));
+    });
+
     controlsLayout->addLayout(buttonsLayout);
 
     layout->addLayout(controlsLayout);
@@ -95,6 +108,7 @@ MainWindow::MainWindow(QWidget* parent)
 
 void MainWindow::convert()
 {
+    m_player->stop();
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
     const SpectrumEncoder encoder(m_parameters->parameters());
@@ -103,6 +117,7 @@ void MainWindow::convert()
     m_waveform->setSamples(m_samples);
     updateSpectrogram();
     m_exportWavButton->setEnabled(!m_samples.empty());
+    m_playButton->setEnabled(!m_samples.empty());
     m_spectrogramSettings->setExportEnabled(!m_spectrogram->image().isNull());
 
     QApplication::restoreOverrideCursor();
@@ -162,6 +177,39 @@ void MainWindow::exportPng()
     }
 
     statusBar()->showMessage(tr("Saved %1").arg(path));
+}
+
+void MainWindow::togglePlayback()
+{
+    if (m_player->isPlaying()) {
+        m_player->stop();
+        return;
+    }
+
+    m_player->play(m_samples, m_samplesSampleRate);
+    if (!m_player->isPlaying())
+        statusBar()->showMessage(tr("Could not start audio playback"));
+}
+
+void MainWindow::updatePlayhead(double sample)
+{
+    if (sample < 0.0 || m_samples.empty()) {
+        m_waveform->setPlayhead(-1.0);
+        m_spectrogram->setPlayhead(-1.0);
+        return;
+    }
+
+    m_waveform->setPlayhead(sample / static_cast<double>(m_samples.size()));
+
+    const int frames = m_spectrogram->image().width();
+    if (frames <= 0) {
+        m_spectrogram->setPlayhead(-1.0);
+        return;
+    }
+
+    const SpectrogramParameters parameters = spectrogramParameters();
+    const double frame = (sample - parameters.fftSize / 2.0) / parameters.hopSize + 0.5;
+    m_spectrogram->setPlayhead(std::clamp(frame / frames, 0.0, 1.0));
 }
 
 void MainWindow::updateColorMap()

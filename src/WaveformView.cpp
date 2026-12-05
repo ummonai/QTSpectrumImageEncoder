@@ -16,6 +16,15 @@ void WaveformView::setSamples(const std::vector<int16_t>& samples)
     update();
 }
 
+void WaveformView::setPlayhead(double fraction)
+{
+    if (fraction == m_playhead)
+        return;
+
+    m_playhead = fraction;
+    update();
+}
+
 void WaveformView::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
@@ -44,5 +53,11 @@ void WaveformView::paintEvent(QPaintEvent*)
 
         const auto [minimum, maximum] = std::minmax_element(m_samples.begin() + begin, m_samples.begin() + end);
         painter.drawLine(QPointF(x, center - *maximum * scale), QPointF(x, center - *minimum * scale));
+    }
+
+    if (m_playhead >= 0.0) {
+        const double playheadX = m_playhead * w;
+        painter.setPen(Qt::red);
+        painter.drawLine(QPointF(playheadX, 0), QPointF(playheadX, h));
     }
 }

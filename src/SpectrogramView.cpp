@@ -40,6 +40,15 @@ void SpectrogramView::updateImage()
     update();
 }
 
+void SpectrogramView::setPlayhead(double fraction)
+{
+    if (fraction == m_playhead)
+        return;
+
+    m_playhead = fraction;
+    update();
+}
+
 void SpectrogramView::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
@@ -50,4 +59,10 @@ void SpectrogramView::paintEvent(QPaintEvent*)
 
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
     painter.drawImage(rect(), m_spectrogram);
+
+    if (m_playhead >= 0.0) {
+        const double x = m_playhead * width();
+        painter.setPen(Qt::red);
+        painter.drawLine(QPointF(x, 0), QPointF(x, height()));
+    }
 }

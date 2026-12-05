@@ -52,6 +52,14 @@ the rest of the signal down.
 fixed seed, so the result is repeatable), which removes the stripes and lowers
 the crest factor.
 
+### Playback
+
+**Play** plays the converted audio (Qt Multimedia `QAudioSink`, samples are
+streamed directly from memory). There is no custom audio callback: the whole
+sample buffer is handed to the sink, which reads it as needed. A red line shows
+the current position on the spectrogram and the waveform, updated every 16 ms
+(~60 fps).
+
 ## Limitations
 
 The drawing/image canvas size scales with the window, but before conversion it is

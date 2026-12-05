@@ -13,6 +13,7 @@ public:
     explicit SpectrogramView(QWidget* parent = nullptr);
 
     void setSpectrogram(const QImage& levels);
+    void setPlayhead(double fraction);
     void setColorTable(const QList<QRgb>& colorTable);
 
     QImage image() const { return m_spectrogram; }
@@ -26,4 +27,5 @@ private:
     QImage m_levels;
     QList<QRgb> m_colorTable;
     QImage m_spectrogram;
+    double m_playhead = -1.0;
 };
