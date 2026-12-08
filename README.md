@@ -78,6 +78,26 @@ As a result:
   its position in time and frequency depends on the window size at the moment of
   conversion.
 
+## Environment setup (common)
+
+### Python (test data)
+
+The scripts in `testdata/` generate test images and WAV files. They are not
+needed to build the application. Requirements:
+
+- Python 3
+- Pillow (`PIL`)
+- NumPy
+
+Installation:
+
+- Windows: `py -m pip install pillow numpy`
+- Linux Ubuntu: `sudo apt install -y python3-pil python3-numpy`
+
+Run from the `testdata/` folder: `run.bat` on Windows (uses the `py` launcher),
+`run.sh` on Linux. `run.sh` calls `python`, which on Ubuntu requires the
+`python-is-python3` package (or run the scripts with `python3`).
+
 ## Environment setup (Windows: VS+vcpkg)
 
 ### Requirements
@@ -129,6 +149,49 @@ As a result:
   `git -C $env:VCPKG_ROOT pull`, then `vcpkg x-update-baseline`.
 - Qt modules are selected in `vcpkg.json` -> `qtbase.features`.
 
-## Environment setup (Linux)
+## Environment setup (Linux Ubuntu: gcc+distro packages)
 
-TODO
+On Linux the project uses Qt from the distribution packages instead of vcpkg
+(building Qt from source is slow and needs a lot of RAM). Tested on
+Ubuntu 26.04 LTS with Qt 6.10.2, GCC and CMake 4.2.
+
+### Requirements
+
+- GCC with C++20 support (`build-essential`)
+- CMake ≥ 3.25 and Ninja
+- Qt 6 development packages: Base (Core, Gui, Widgets) and Multimedia
+
+### Steps
+
+1. Install the dependencies (Ubuntu/Debian):
+
+   ```bash
+   sudo apt install -y build-essential cmake ninja-build qt6-base-dev qt6-multimedia-dev
+   ```
+
+2. Configure the project:
+
+   ```bash
+   cmake --preset linux-ninja
+   ```
+
+3. Build:
+
+   ```bash
+   cmake --build --preset linux-debug    # or linux-release
+   ```
+
+   Output: `build/linux-ninja/Debug/QTSpectrumImageEncoder`
+
+4. Run:
+
+   ```bash
+   ./build/linux-ninja/Debug/QTSpectrumImageEncoder
+   ```
+
+### Notes
+
+- The `linux-ninja` preset is visible only on Linux; the `vs2026-x64` preset
+  and its `debug`/`release` build presets are for Windows.
+- JPEG support and audio playback (FFmpeg backend of Qt Multimedia) come with the
+  packages above; nothing is copied next to the executable.
