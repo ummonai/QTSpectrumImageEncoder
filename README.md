@@ -1,5 +1,7 @@
 # QTSpectrumImageEncoder
 
+![QTSpectrumImageEncoder screenshot](img/screenshot.png)
+
 App for encoding an image into the spectrogram of an audio file using Qt 6 for GUI.
 
 ## Features
